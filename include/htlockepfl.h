@@ -69,11 +69,12 @@ typedef struct {
 
 typedef struct htlock {
     ticket_lock_global_t global;
-    ticket_lock_local_t local[NUMA_NODES];
+   // ticket_lock_local_t local[NUMA_NODES];
 #if COND_VAR
     pthread_mutex_t posix_lock;
     char __pad[pad_to_cache_line(sizeof(pthread_mutex_t))];
 #endif
+     ticket_lock_local_t local[NUMA_NODES];
 } htlockepfl_mutex_t __attribute__((aligned(L_CACHE_LINE_SIZE)));
 
 typedef struct htlock_context {

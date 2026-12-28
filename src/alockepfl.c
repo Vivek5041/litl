@@ -255,6 +255,7 @@ void alockepfl_application_exit(void) {
 void alockepfl_init_context(lock_mutex_t *impl, lock_context_t *context,
                             int number) {
     int i;
+//	number =40;
     for (i = 0; i < number; i++) {
         context[i].my_index = LOCKED;
     }

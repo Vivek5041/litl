@@ -38,7 +38,7 @@ typedef struct mcs_node {
 typedef struct mcs_mutex {
 #if COND_VAR
     pthread_mutex_t posix_lock;
-    char __pad[pad_to_cache_line(sizeof(pthread_mutex_t))];
+    //char __pad[pad_to_cache_line(sizeof(pthread_mutex_t))];
 #endif
     struct mcs_node *volatile tail __attribute__((aligned(L_CACHE_LINE_SIZE)));
 } mcs_mutex_t __attribute__((aligned(L_CACHE_LINE_SIZE)));

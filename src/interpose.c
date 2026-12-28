@@ -43,6 +43,8 @@
 #include <malthusian.h>
 #elif defined(TTAS)
 #include <ttas.h>
+#elif defined(TAS)
+#include <tas.h>
 #elif defined(TICKET)
 #include <ticket.h>
 #elif defined(CLH)
@@ -87,6 +89,14 @@
 #include <partitioned.h>
 #elif defined(MUTEXEE)
 #include <mutexee.h>
+#elif defined(K42)
+#include <k42.h>
+//#elif defined(K42)
+//#include <k42.h>
+#elif defined(CNA)
+#include <cna.h>
+#elif defined(HEM)
+#include <hem.h>
 #else
 #error "No lock algorithm known"
 #endif
@@ -259,7 +269,7 @@ static void __attribute__((constructor)) REAL(interpose_init)(void) {
         return;
     }
 
-    printf("Using Lib%s with waiting %s\n", LOCK_ALGORITHM, WAITING_POLICY);
+//    printf("Using Lib%s with waiting %s\n", LOCK_ALGORITHM, WAITING_POLICY);
 #if !NO_INDIRECTION
     pthread_to_lock = clht_create(NUM_BUCKETS);
     assert(pthread_to_lock != NULL);
@@ -405,7 +415,7 @@ static void *lp_start_routine(void *_arg) {
     return res;
 }
 
-int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
+int __pthread_create(pthread_t *thread, const pthread_attr_t *attr,
                    void *(*start_routine)(void *), void *arg) {
     DEBUG_PTHREAD("[p] pthread_create\n");
     struct routine *r = malloc(sizeof(struct routine));
@@ -415,6 +425,9 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
 
     return REAL(pthread_create)(thread, attr, lp_start_routine, r);
 }
+
+__asm__(".symver __pthread_create,pthread_create@@" GLIBC_2_2_5);
+__asm__(".symver __pthread_create,pthread_create@" GLIBC_2_34);
 
 int pthread_mutex_init(pthread_mutex_t *mutex,
                        const pthread_mutexattr_t *attr) {
@@ -473,9 +486,11 @@ int pthread_mutex_unlock(pthread_mutex_t *mutex) {
 #if !NO_INDIRECTION
     lock_transparent_mutex_t *impl = ht_lock_get(mutex);
     lock_mutex_unlock(impl->lock_lock, get_node(impl));
+//printf("Unlock31\n");
     return 0;
 #else
     lock_mutex_unlock(mutex, NULL);
+//printf("Unlock32\n");
     return 0;
 #endif
 }

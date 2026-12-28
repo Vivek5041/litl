@@ -59,6 +59,11 @@ typedef struct hmcs_mutex {
     hmcs_hnode_t local[NUMA_NODES];
 } hmcs_mutex_t __attribute__((aligned(L_CACHE_LINE_SIZE)));
 
+typedef struct depth{
+    hmcs_mutex_t *impl; 
+    hmcs_qnode_t *me;
+}depth_t;
+
 typedef pthread_cond_t hmcs_cond_t;
 hmcs_mutex_t *hmcs_mutex_create(const pthread_mutexattr_t *attr);
 int hmcs_mutex_lock(hmcs_mutex_t *impl, hmcs_qnode_t *me);

@@ -35,6 +35,9 @@
 #include <topology.h>
 
 #define MAX_THREADS 2048
+#ifdef NEED_CONTEXT
+#define MAX_DEPTH 3
+#endif
 #define CPU_PAUSE() asm volatile("pause\n" : : : "memory")
 #define COMPILER_BARRIER() asm volatile("" : : : "memory")
 #define MEMORY_BARRIER() __sync_synchronize()
@@ -109,9 +112,9 @@ static inline uint64_t rdtsc(void) {
     return low | ((uint64_t)high) << 32;
 }
 
-static inline int gettid() {
+/*static inline int gettid() {
     return syscall(SYS_gettid);
-}
+}*/
 
 // EPFL libslock
 #define my_random xorshf96

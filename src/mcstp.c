@@ -84,6 +84,13 @@ int mcs_tp_mutex_lock(mcs_tp_mutex_t *impl, mcs_tp_node_t *me) {
 #endif
     return 0;
 }
+#ifdef _GNU_SOURCE
+#define pthread_yield() sched_yield();
+//#else
+//    pthread_yield();
+#endif
+
+
 
 int mcs_tp_mutex_trylock_oneshot(mcs_tp_mutex_t *impl, mcs_tp_node_t *me) {
     mcs_tp_node_t *pred = NULL;

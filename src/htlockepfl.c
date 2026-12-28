@@ -53,7 +53,11 @@ static inline int current_numa_node() {
     int core;
     __asm__ volatile("rdtscp" : "=a"(a), "=d"(d), "=c"(c));
     core = c & 0xFFF;
-    return core / (CPU_NUMBER / NUMA_NODES);
+//    return (core / (CPU_NUMBER / NUMA_NODES));
+        if(core <64) return 0;
+        if(core <128) return 1;
+        if(core <192) return 0;
+        return 1;
 }
 
 htlockepfl_mutex_t *htlockepfl_mutex_create(const pthread_mutexattr_t *attr) {

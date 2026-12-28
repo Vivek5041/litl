@@ -48,7 +48,7 @@
 #include "utils.h"
 
 extern __thread unsigned int cur_thread_id;
-
+//__thread depth_t depth_arr[MAX_DEPTH] = {{0}};
 #define COHORT_START 1
 #define ACQUIRE_PARENT (UINT64_MAX - 1)
 #define WAIT UINT64_MAX
@@ -58,7 +58,11 @@ static inline int current_numa_node() {
     int core;
     __asm__ volatile("rdtscp" : "=a"(a), "=d"(d), "=c"(c));
     core = c & 0xFFF;
-    return core / (CPU_NUMBER / NUMA_NODES);
+//    return core / (CPU_NUMBER / NUMA_NODES);
+        if(core <64) return 0;
+        if(core <128) return 1;
+        if(core <192) return 0;
+        return 1;
 }
 
 hmcs_mutex_t *hmcs_mutex_create(const pthread_mutexattr_t *attr) {
@@ -289,6 +293,12 @@ void hmcs_mutex_unlock(hmcs_mutex_t *impl, hmcs_qnode_t *me) {
     DEBUG("[%2d]\tUnlock posix=%p\n", cur_thread_id, &impl->posix_lock);
     assert(REAL(pthread_mutex_unlock)(&impl->posix_lock) == 0);
 #endif
+    /*int i;
+    for(i=0; i< MAX_DEPTH; i++){ //Reducing lock depth on Unlock entcountered
+        if(depth_arr[i].impl ==impl){
+            depth_arr[i].impl = NULL;
+        }
+    }*/
     __hmcs_mutex_local_unlock(me->last_local, me);
 }
 
