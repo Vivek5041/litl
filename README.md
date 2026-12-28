@@ -4,6 +4,7 @@ LiTL is a library that allows executing a program based on Pthread mutex locks w
 
 - Author : Hugo Guiroux <hugo.guiroux at gmail dot com>
 - Related Publication: *Multicore Locks: the Case is Not Closed Yet*, Hugo Guiroux, Renaud Lachaize, Vivien Quéma, USENIX ATC'16.
+- Related Publication: Vivek Shahare, Milind Chabbi, and Nikhil Hegde. “Protecting Locks Against Unbalanced unlock().” In Proceedings of the 35th ACM Symposium on Parallelism in Algorithms and Architectures (SPAA ’23), 2023 held at Orlando, USA.
 
 ## Building
 
@@ -74,8 +75,16 @@ The library uses `LD_PRELOAD` to intercept calls to most of the `pthread_mutex_*
 | **Ticket-EPFL** | [MCS] | original (spin) | ticket-ls | From libslock |
 | **TTAS** | [AND] | original (spin) | ttas | |
 | **TTAS-EPFL** | [AND] | original (spin) | ttas-ls | From libslock |
+| **CNA** |  | original (spin) | cna | NUMA-aware cohort lock |
+| **HEM** |  | original (spin) | hem | Hierarchical energy-efficient lock |
+| **K42** |  | spinlock | k42 | Queue-based K42 lock |
+| **TAS** | [SYN] | original (spin) | tas | Test-and-set spinlock |
 
 Note that the pthread-adaptive and pthread-interpose wrappers are provided only for fair comparison with the other algorithms (i.e., to introduce the same library interposition overhead).
+
+### Additional lock implementations
+
+The source tree also includes a VK42 variant. CNA, HEM, K42, and TAS are registered build variants. VK42 is currently provided as a source implementation and is not yet added to `Makefile.config` or the interposition dispatch in `src/interpose.c`.
 
 ### Support for condition variables
 
@@ -204,6 +213,7 @@ Without that, the library is not able to get the function pointer address of the
 - [PRE] Bijun He, William N. Scherer, and Michael L. Scott. 2005. Preemption adaptivity in time-published queue-based spin locks. In Proceedings of the 12th international conference on High Performance Computing (HiPC'05)
 - [RCL] Jean-Pierre Lozi, Florian David, Gaël Thomas, Julia Lawall, and Gilles Muller. 2016. Fast and Portable Locking for Multicore Architectures. ACM Trans. Comput. Syst. 33, 4, Article 13 (January 2016)
 - [SYN] Michael L. Scott. 2013. Shared-Memory Synchronization. Morgan & Claypool Publishers.
+- [SHA] Vivek Shahare, Milind Chabbi, and Nikhil Hegde. 2023. Protecting Locks Against Unbalanced unlock(). In Proceedings of the 35th ACM Symposium on Parallelism in Algorithms and Architectures (SPAA '23), Orlando, USA.
 
 ### Implementations
 Some lock implementations are borrowed (fully or partially) from source code repositories developed by other people.
